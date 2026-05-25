@@ -1,0 +1,14 @@
+{% extends 'architecture_app/base.html' %}
+
+{% block content %}
+<h1>{{ building.name }}</h1>
+<ul>
+    <li><strong>Местоположение:</strong> {{ building.location|default:"не указано" }}</li>
+    <li><strong>Год постройки:</strong> {{ building.year|default:"неизвестен" }}</li>
+    <li><strong>Архитектор:</strong> {{ building.architect|default:"неизвестен" }}</li>
+    <li><strong>Стиль:</strong> {{ building.style|default:"не указан" }}</li>
+</ul>
+<a href="{% url 'architecture_app:building_update' building.id %}" class="btn">✏️ Редактировать</a>
+<a href="{% url 'architecture_app:building_delete' building.id %}" class="btn btn-danger">🗑 Удалить</a>
+<a href="{% url 'architecture_app:building_list' %}">← Назад к списку</a>
+{% endblock %}

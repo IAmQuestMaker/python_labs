@@ -1,0 +1,20 @@
+{% extends 'architecture_app/base.html' %}
+
+{% block content %}
+<h1>Архитектурные здания</h1>
+{% if buildings %}
+    {% for building in buildings %}
+        <div class="building-card">
+            <h2>{{ building.name }}</h2>
+            <p><strong>📍 Место:</strong> {{ building.location|default:"не указано" }}</p>
+            <p><strong>📅 Год:</strong> {{ building.year|default:"неизвестен" }}</p>
+            <p><strong>🎨 Стиль:</strong> {{ building.style|default:"не указан" }}</p>
+            <p><strong>👤 Архитектор:</strong> {{ building.architect|default:"неизвестен" }}</p>
+            <a href="{% url 'architecture_app:building_detail' building.id %}">Подробнее →</a>
+            | <a href="{% url 'architecture_app:building_update' building.id %}">✏️ Редактировать</a>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>Зданий пока нет. <a href="{% url 'architecture_app:building_create' %}">Добавьте первое!</a></p>
+{% endif %}
+{% endblock %}
