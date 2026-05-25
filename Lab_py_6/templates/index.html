@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Архитектурная БД</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        table { border-collapse: collapse; margin-bottom: 20px; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        form { background: #f9f9f9; padding: 15px; margin: 20px 0; border-radius: 5px; }
+        input, button { margin: 5px; padding: 5px; }
+        .section { margin-bottom: 40px; }
+    </style>
+</head>
+<body>
+    <h1>Архитектурная база данных</h1>
+
+    <!-- СТАТИСТИКА -->
+    <div class="section">
+        <h2>Статистические отчёты</h2>
+        <h3>Количество зданий по стилям</h3>
+        <ul>
+            {% for item in stats.count_by_style %}
+                <li>{{ item.style }}: {{ item.building_count }}</li>
+            {% endfor %}
+        </ul>
+        <h3>Средний год постройки по архитекторам</h3>
+        <ul>
+            {% for item in stats.avg_year_by_architect %}
+                <li>{{ item.architect }}: {{ item.avg_year|round(1) }}</li>
+            {% endfor %}
+        </ul>
+        <h3>Архитекторы, имеющие здания</h3>
+        <ul>
+            {% for item in stats.architects_with_buildings %}
+                <li>{{ item.name }} ({{ item.buildings_count }} зданий)</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- ВЫВОД СОДЕРЖИМОГО ТАБЛИЦ -->
+    <div class="section">
+        <h2>Содержимое таблиц</h2>
+
+        <h3>Стили</h3>
+        <table>
+            <tr><th>ID</th><th>Название</th><th>Описание</th><th>Эпоха</th></tr>
+            {% for style in styles %}
+            <tr>
+                <td>{{ style.id }}</td>
+                <td>{{ style.name }}</td>
+                <td>{{ style.description }}</td>
+                <td>{{ style.era }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Архитекторы</h3>
+        <table>
+            <tr><th>ID</th><th>Имя</th><th>Год рождения</th><th>ID стиля</th></tr>
+            {% for arch in architects %}
+            <tr>
+                <td>{{ arch.id }}</td>
+                <td>{{ arch.name }}</td>
+                <td>{{ arch.birth_year }}</td>
+                <td>{{ arch.style_id }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Здания</h3>
+        <table>
+            <tr><th>ID</th><th>Название</th><th>Местоположение</th><th>Год</th><th>ID архитектора</th><th>ID стиля</th></tr>
+            {% for b in buildings %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>{{ b.name }}</td>
+                <td>{{ b.location }}</td>
+                <td>{{ b.year }}</td>
+                <td>{{ b.architect_id }}</td>
+                <td>{{ b.style_id }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- ФОРМЫ ДЛЯ ДОБАВЛЕНИЯ -->
+    <div class="section">
+        <h2>Добавление новых записей</h2>
+
+        <h3>Добавить стиль</h3>
+        <form action="/styles" method="post">
+            <input type="text" name="name" placeholder="Название" required>
+            <input type="text" name="description" placeholder="Описание">
+            <input type="text" name="era" placeholder="Эпоха">
+            <button type="submit">Добавить</button>
+        </form>
+
+        <h3>Добавить архитектора</h3>
+        <form action="/architects" method="post">
+            <input type="text" name="name" placeholder="Имя" required>
+            <input type="number" name="birth_year" placeholder="Год рождения">
+            <input type="number" name="style_id" placeholder="ID стиля">
+            <button type="submit">Добавить</button>
+        </form>
+
+        <h3>Добавить здание</h3>
+        <form action="/buildings" method="post">
+            <input type="text" name="name" placeholder="Название" required>
+            <input type="text" name="location" placeholder="Местоположение">
+            <input type="number" name="year" placeholder="Год постройки">
+            <input type="number" name="architect_id" placeholder="ID архитектора">
+            <input type="number" name="style_id" placeholder="ID стиля">
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <!-- ЭКСПОРТ/ИМПОРТ -->
+    <div class="section">
+        <h2>Экспорт / импорт таблиц</h2>
+        <p>
+            <strong>Экспорт:</strong>
+            <a href="/export/styles?format=json">Стили (JSON)</a> |
+            <a href="/export/styles?format=xml">Стили (XML)</a> |
+            <a href="/export/architects?format=json">Архитекторы (JSON)</a> |
+            <a href="/export/architects?format=xml">Архитекторы (XML)</a> |
+            <a href="/export/buildings?format=json">Здания (JSON)</a> |
+            <a href="/export/buildings?format=xml">Здания (XML)</a>
+        </p>
+        <h3>Импорт (JSON или XML)</h3>
+        <form action="/import/styles" method="post" enctype="multipart/form-data">
+            <label>В таблицу "styles":</label>
+            <input type="file" name="file" accept=".json,.xml">
+            <button type="submit">Импортировать</button>
+        </form>
+        <form action="/import/architects" method="post" enctype="multipart/form-data">
+            <label>В таблицу "architects":</label>
+            <input type="file" name="file" accept=".json,.xml">
+            <button type="submit">Импортировать</button>
+        </form>
+        <form action="/import/buildings" method="post" enctype="multipart/form-data">
+            <label>В таблицу "buildings":</label>
+            <input type="file" name="file" accept=".json,.xml">
+            <button type="submit">Импортировать</button>
+        </form>
+        <p><em>Примечание: импортируемый файл должен содержать список записей (JSON) или структуру <code>&lt;styles&gt;&lt;record&gt;...&lt;/record&gt;&lt;/styles&gt;</code> (XML). Поле "id" автоматически генерируется.</em></p>
+    </div>
+</body>
+</html>
